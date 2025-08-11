@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RCC>
+    <qresource prefix="/chess">
+        <file>html/chessboard.html</file>
+        <file>css/chessboard.css</file>
+        <file>js/chessboard.js</file>
+        <file>js/chess.min.js</file>
+    </qresource>
+    <qresource prefix="/icons">
+        <file>icons/app.ico</file>
+    </qresource>
+</RCC>

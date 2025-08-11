@@ -1,0 +1,74 @@
+/* Basic chess board styling - will be enhanced in later tasks */
+body {
+    margin: 0;
+    padding: 20px;
+    font-family: Arial, sans-serif;
+    background-color: #f5f5f5;
+}
+
+#chess-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+#chess-board {
+    width: 400px;
+    height: 400px;
+    border: 2px solid #333;
+    background-color: #fff;
+    position: relative;
+}
+
+#game-info {
+    width: 400px;
+    margin-top: 20px;
+}
+
+#hint-display {
+    background-color: #e8f4fd;
+    border: 1px solid #bee5eb;
+    border-radius: 4px;
+    padding: 10px;
+    margin-bottom: 10px;
+}
+
+#move-feedback {
+    padding: 10px;
+    border-radius: 4px;
+    margin-bottom: 10px;
+}
+
+#move-feedback.correct {
+    background-color: #d4edda;
+    border: 1px solid #c3e6cb;
+    color: #155724;
+}
+
+#move-feedback.incorrect {
+    background-color: #f8d7da;
+    border: 1px solid #f5c6cb;
+    color: #721c24;
+}
+
+.hidden {
+    display: none;
+}
+
+/* Placeholder chess board squares */
+.chess-square {
+    width: 50px;
+    height: 50px;
+    display: inline-block;
+    position: absolute;
+}
+
+.chess-square.light {
+    background-color: #f0d9b5;
+}
+
+.chess-square.dark {
+    background-color: #b58863;
+}

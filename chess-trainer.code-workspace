@@ -1,0 +1,27 @@
+{
+  "folders": [
+    {
+      "path": "./ai-chess-trainer/AIChessTrainerDesktop"
+    },
+    {
+      "path": "./ai-chess-trainer/backend"
+    }
+  ],
+  "settings": {
+    "eslint.workingDirectories": [
+      "./ai-chess-trainer/AIChessTrainerDesktop"
+    ],
+    "eslint.options": {
+      "configFile": "./ai-chess-trainer/AIChessTrainerDesktop/.eslintrc.js"
+    },
+    "python.defaultInterpreterPath": "python",
+    "python.linting.enabled": false,
+    "python.analysis.typeCheckingMode": "off",
+    "javascript.validate.enable": false,
+    "typescript.validate.enable": false,
+    "files.associations": {
+      "*.js": "javascriptreact",
+      "*.jsx": "javascriptreact"
+    }
+  }
+}

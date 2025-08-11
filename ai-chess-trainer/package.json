@@ -1,0 +1,29 @@
+{
+  "name": "ai-chess-trainer",
+  "version": "1.0.0",
+  "description": "AI Chess Trainer - Interactive chess puzzle trainer with AI hints",
+  "main": "index.js",
+  "scripts": {
+    "start": "concurrently \"npm run backend\" \"npm run desktop\" --names \"API,APP\" --prefix-colors \"blue,green\"",
+    "backend": "cd backend && python -m app.main",
+    "desktop": "cd AIChessTrainerDesktop && npm start",
+    "frontend-only": "cd AIChessTrainerDesktop && npm start",
+    "backend-only": "cd backend && python -m app.main",
+    "install-deps": "cd backend && pip install -r requirements.txt && cd ../AIChessTrainerDesktop && npm install",
+    "build": "cd AIChessTrainerDesktop && npm run build",
+    "test": "cd AIChessTrainerDesktop && npm test",
+    "dev": "concurrently \"npm run backend\" \"cd AIChessTrainerDesktop && npm run dev\" --names \"API,DEV\" --prefix-colors \"blue,yellow\""
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  },
+  "keywords": [
+    "chess",
+    "ai",
+    "puzzle",
+    "trainer",
+    "stockfish"
+  ],
+  "author": "Your Name",
+  "license": "MIT"
+}

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chess Board</title>
+    <link rel="stylesheet" href="qrc:/chess/css/chessboard.css">
+</head>
+<body>
+    <div id="chess-container">
+        <div id="chess-board"></div>
+        <div id="game-info">
+            <div id="hint-display" class="hidden"></div>
+            <div id="move-feedback" class="hidden"></div>
+        </div>
+    </div>
+    
+    <script src="qrc:/chess/js/chess.min.js"></script>
+    <script src="qrc:/chess/js/chessboard.js"></script>
+    <script>
+        // WebChannel integration will be added in later tasks
+        console.log("Chess board HTML loaded");
+    </script>
+</body>
+</html>

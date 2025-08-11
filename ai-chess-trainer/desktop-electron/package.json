@@ -1,0 +1,51 @@
+{
+  "name": "chess-trainer-desktop",
+  "version": "1.0.0",
+  "description": "Chess Trainer Desktop App",
+  "main": "main.js",
+  "homepage": "./",
+  "scripts": {
+    "electron": "electron .",
+    "electron-dev": "ELECTRON_IS_DEV=true electron .",
+    "build-react": "cd ../frontend && npm run build && cp -r build ../desktop-electron/",
+    "build-electron": "electron-builder",
+    "build": "npm run build-react && npm run build-electron",
+    "start": "npm run build-react && electron .",
+    "dev": "concurrently \"cd ../frontend && npm start\" \"wait-on http://localhost:3000 && electron .\"",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder"
+  },
+  "build": {
+    "appId": "com.chessTrainer.app",
+    "productName": "Chess Trainer",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "renderer.js",
+      "index.html",
+      "assets/**/*",
+      "node_modules/**/*"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  },
+  "devDependencies": {
+    "electron": "^27.0.0",
+    "electron-builder": "^24.6.4",
+    "electron-is-dev": "^2.0.0",
+    "concurrently": "^8.2.2",
+    "wait-on": "^7.2.0"
+  },
+  "dependencies": {
+    "axios": "^1.6.0",
+    "chess.js": "^1.0.0-beta.6"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "name": "chess-trainer-unified",
+  "version": "1.0.0",
+  "description": "Unified AI Chess Trainer - Desktop app with backend",
+  "scripts": {
+    "start": "concurrently --kill-others-on-fail --prefix-colors \"blue,magenta\" --names \"BACKEND,FRONTEND\" \"npm run backend\" \"npm run frontend\"",
+    "start-verbose": "concurrently --kill-others-on-fail --prefix-colors \"blue,magenta\" --names \"BACKEND,FRONTEND\" --timestamp-format \"HH:mm:ss\" \"npm run backend-verbose\" \"npm run frontend-verbose\"",
+    "backend": "cd ai-chess-trainer/backend && python -m uvicorn app.main:app --host 0.0.0.0 --port 8081 --reload",
+    "backend-verbose": "cd ai-chess-trainer/backend && python -m uvicorn app.main:app --host 0.0.0.0 --port 8081 --reload --log-level debug",
+    "frontend": "cd ai-chess-trainer/AIChessTrainerDesktop && npm run start",
+    "frontend-verbose": "cd ai-chess-trainer/AIChessTrainerDesktop && npm run start",
+    "dev": "concurrently --kill-others-on-fail --prefix-colors \"blue,green\" --names \"BACKEND,METRO\" --timestamp-format \"HH:mm:ss\" \"npm run backend-verbose\" \"npm run metro\"",
+    "dev-full": "concurrently --kill-others-on-fail --prefix-colors \"blue,green,magenta\" --names \"BACKEND,METRO,WINDOWS\" --timestamp-format \"HH:mm:ss\" \"npm run backend-verbose\" \"npm run metro\" \"npm run windows-delayed\"",
+    "metro": "cd ai-chess-trainer/AIChessTrainerDesktop && npm run metro",
+    "windows-delayed": "powershell -Command \"Start-Sleep -Seconds 10; cd ai-chess-trainer/AIChessTrainerDesktop; npm run windows\"",
+    "frontend:dev": "cd ai-chess-trainer/AIChessTrainerDesktop && npm run start",
+    "build": "concurrently \"npm run backend\" \"npm run frontend\"",
+    "install-deps": "cd ai-chess-trainer/backend && pip install -r requirements.txt && cd ../AIChessTrainerDesktop && npm install",
+    "setup": "npm run install-deps",
+    "test": "cd ai-chess-trainer/AIChessTrainerDesktop && npm test",
+    "clean": "cd ai-chess-trainer/AIChessTrainerDesktop && npx react-native clean",
+    "fix-sdk": "npm run clean && cd ai-chess-trainer/AIChessTrainerDesktop && npm install",
+    "logs": "npm run start-verbose"
+  },
+  "devDependencies": {
+    "@craco/craco": "^7.1.0",
+    "@react-native-community/cli": "^19.1.1",
+    "concurrently": "^9.2.0"
+  },
+  "keywords": [
+    "chess",
+    "ai",
+    "puzzle",
+    "trainer",
+    "react-native",
+    "desktop"
+  ],
+  "author": "Your Name",
+  "license": "MIT"
+}
