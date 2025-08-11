@@ -47,6 +47,14 @@ def _create_engine_windows_safe(stockfish_path: str):
                     if "Skill Level" in options:
                         self.stockfish.set_skill_level(options["Skill Level"])
                 
+                def ping(self):
+                    """Check if the engine is responsive"""
+                    try:
+                        # Test engine responsiveness by checking if it's valid
+                        return self.stockfish.is_fen_valid("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1")
+                    except Exception:
+                        raise RuntimeError("Stockfish engine is not responsive")
+                
                 def quit(self):
                     """Quit the engine"""
                     # Stockfish library handles cleanup internally
@@ -325,10 +333,12 @@ class ChessAnalyzer:
     def _init_engine(self):
         if self.stockfish_path and os.path.exists(self.stockfish_path):
             try:
-                engine = chess.engine.SimpleEngine.popen_uci(self.stockfish_path)
-                engine.configure({"Hash": 128, "Threads": 2, "Skill Level": 20})
-                logger.info(f"ChessAnalyzer engine initialized at {self.stockfish_path}")
-                self.engine = engine
+                self.engine = _create_engine_windows_safe(self.stockfish_path)
+                if self.engine:
+                    self.engine.configure({"Hash": 128, "Threads": 2, "Skill Level": 20})
+                    logger.info(f"ChessAnalyzer engine initialized at {self.stockfish_path}")
+                else:
+                    logger.error("Could not initialize ChessAnalyzer engine: Failed to create engine. AI analysis features will be unavailable.")
             except Exception as e:
                 logger.error(f"Could not initialize ChessAnalyzer engine: {e}. AI analysis features will be unavailable.")
                 self.engine = None
@@ -844,7 +854,13 @@ class PuzzleManager:
         self.stockfish_path = self._find_stockfish()
         self.engine = None
         self._init_engine()
-        self.chess_analyzer = ChessAnalyzer(self.stockfish_path)
+        
+        # Initialize ChessAnalyzer with error handling
+        try:
+            self.chess_analyzer = ChessAnalyzer(self.stockfish_path)
+        except Exception as e:
+            logger.error(f"Could not initialize ChessAnalyzer: {e}. AI analysis features will be unavailable.")
+            self.chess_analyzer = None
         
         # Analysis cache to prevent redundant Stockfish calls
         self.analysis_cache = {}

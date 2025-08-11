@@ -1,3 +1,4 @@
+from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
@@ -43,10 +44,35 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 logger.info(f"Starting Chess Trainer API with log level: {log_level}")
 
+# Initialize services globally
+puzzle_manager = None
+stockfish_game_manager = None
+llm_client = None
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Startup
+    global puzzle_manager, stockfish_game_manager, llm_client
+    logger.info("Starting up application...")
+    
+    puzzle_manager = PuzzleManager()
+    stockfish_game_manager = StockfishGameManager(puzzle_manager.stockfish_path)
+    llm_client = LLMClient()
+    
+    yield
+    
+    # Shutdown
+    logger.info("Shutting down application...")
+    if stockfish_game_manager:
+        stockfish_game_manager.close_engine()
+    if puzzle_manager:
+        puzzle_manager.close_engine()
+
 app = FastAPI(
     title="AI Chess Trainer API",
     description="Interactive chess puzzle trainer with AI hints",
-    version="1.0.0"
+    version="1.0.0",
+    lifespan=lifespan
 )
 
 # CORS middleware
@@ -79,16 +105,7 @@ async def log_requests(request, call_next):
     
     return response
 
-# Initialize services
-puzzle_manager = PuzzleManager()
-stockfish_game_manager = StockfishGameManager(puzzle_manager.stockfish_path)
-llm_client = LLMClient()
-
-@app.on_event("shutdown")
-async def shutdown_event():
-    logger.info("Shutting down application...")
-    stockfish_game_manager.close_engine()
-    puzzle_manager.close_engine()
+# Services are now initialized in lifespan handler
 
 @app.get("/")
 async def root():
@@ -146,7 +163,7 @@ async def get_puzzle(difficulty: str = "medium"):
 async def start_stockfish_game(game_request: StockfishGameRequest):
     """Start a new game against Stockfish"""
     try:
-        logger.info(f"Starting new Stockfish game with settings: {game_request.dict()}")
+        logger.info(f"Starting new Stockfish game with settings: {game_request.model_dump()}")
         game_data = await stockfish_game_manager.start_game(
             game_request.player_color,
             game_request.engine_depth,
@@ -208,7 +225,13 @@ async def analyze_move(analysis_request: MoveAnalysisRequest):
             raise HTTPException(status_code=500, detail="Could not get engine analysis for move")
 
         # Get comprehensive analysis from ChessAnalyzer
-        comprehensive_analysis = puzzle_manager.chess_analyzer.analyze_position(analysis_request.fen, settings_manager.get_engine_depth())
+        comprehensive_analysis = None
+        if puzzle_manager.chess_analyzer:
+            try:
+                comprehensive_analysis = puzzle_manager.chess_analyzer.analyze_position(analysis_request.fen, settings_manager.get_engine_depth())
+            except Exception as analyzer_e:
+                logger.warning(f"ChessAnalyzer failed: {analyzer_e}")
+                comprehensive_analysis = None
 
         # Generate LLM explanation for the move
         llm_explanation = None
@@ -377,6 +400,8 @@ async def analyze_position(request: PositionAnalysisRequest):
     """Get comprehensive AI analysis for a given position"""
     try:
         logger.info(f"Analyzing position: {request.fen}")
+        if not puzzle_manager.chess_analyzer:
+            raise HTTPException(status_code=503, detail="ChessAnalyzer not available")
         analysis = puzzle_manager.chess_analyzer.analyze_position(request.fen, request.depth)
         return analysis
     except Exception as e:
@@ -399,6 +424,8 @@ async def get_position_themes(fen: str):
     """Get strategic and tactical themes for a position"""
     try:
         logger.info(f"Getting position themes for {fen}")
+        if not puzzle_manager.chess_analyzer:
+            raise HTTPException(status_code=503, detail="ChessAnalyzer not available")
         themes = puzzle_manager.chess_analyzer.get_position_themes(fen)
         return {"themes": themes}
     except Exception as e:
@@ -559,7 +586,7 @@ async def get_settings():
     """Get current application settings"""
     return {
         "engine": settings_manager.get_engine_settings(),
-        "game": settings_manager.settings.game.dict()
+        "game": settings_manager.settings.game.model_dump()
     }
 
 @app.post("/settings/engine/depth")
